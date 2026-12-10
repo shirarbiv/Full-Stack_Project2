@@ -1,21 +1,54 @@
 <!DOCTYPE html>
+<!--
+  MindArcade - lobby.html
+  Lobby: logged-in user's stats and game history, game cards, leaderboard.
+  Logic: ../js/lobby.js, data: ../js/storage.js
+-->
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MindArcade - לובי ומשחקים</title>
-  <link rel="stylesheet" href="../css/main.css" />
+  <title>MindArcade | לובי</title>
   <link rel="stylesheet" href="../css/games.css" />
 </head>
 <body>
-  <div class="lobby-container">
-    <header class="lobby-header">
-      <h1>MindArcade - לוח פעילויות</h1>
-      <button id="logoutBtn" type="button" class="game-btn">התנתקות</button>
-    </header>
+  <!-- Top bar: brand + logged-in user + logout -->
+  <header class="topbar">
+    <a href="./lobby.html" class="brand">Mind<span>Arcade</span></a>
+    <nav class="topbar-nav">
+      <span class="user-chip">👤 <span id="playerName">...</span> · ⭐ <span id="playerTotal">0</span></span>
+      <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">התנתקות</button>
+    </nav>
+  </header>
 
-    <!-- Current user stats and game history -->
-    <section id="currentUserPanel" class="panel" aria-label="נתוני משתמש נוכחי"></section>
+  <main class="lobby-container">
+    <!-- Current user stats and game history (filled by lobby.js) -->
+    <section id="currentUserPanel" class="panel" aria-label="נתוני משתמש נוכחי">
+      <h2 class="welcome-title">שלום, <span id="welcomeName"></span> 👋</h2>
+      <div class="user-stats">
+        <div class="stat-chip"><span>שם משתמש</span><strong id="statUsername">-</strong></div>
+        <div class="stat-chip"><span>מספר כניסות</span><strong id="statLogins">0</strong></div>
+        <div class="stat-chip"><span>כניסה אחרונה</span><strong id="statLastLogin">-</strong></div>
+        <div class="stat-chip"><span>משחקים ששוחקו</span><strong id="statGames">0</strong></div>
+        <div class="stat-chip highlight"><span>סך ניקוד</span><strong id="statTotal">0</strong></div>
+      </div>
+
+      <h3>היסטוריית משחקים</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>משחק</th>
+              <th>רמה</th>
+              <th>ניקוד</th>
+              <th>משך</th>
+              <th>תאריך ושעה</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
 
     <!-- Available and locked mini-games -->
     <section class="panel" aria-label="משחקים והפעלות">
@@ -26,20 +59,23 @@
     <!-- Leaderboard of other users -->
     <section class="panel" aria-label="הישגי שאר המשתמשים">
       <h2>דירוג משתמשים נוספים</h2>
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>שם</th>
-            <th>סך ניקוד</th>
-            <th>מספר משחקים</th>
-          </tr>
-        </thead>
-        <tbody id="otherUsersBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>שם</th>
+              <th>סך ניקוד</th>
+              <th>מספר משחקים</th>
+            </tr>
+          </thead>
+          <tbody id="otherUsersBody"></tbody>
+        </table>
+      </div>
     </section>
-  </div>
+  </main>
 
+  <!-- Shared storage layer first, then the page script -->
   <script src="../js/storage.js"></script>
   <script src="../js/lobby.js"></script>
 </body>

@@ -1,52 +1,99 @@
 <!DOCTYPE html>
+<!--
+  MindArcade - game-logic.html
+  Game 2: "Logic Code" (gameId 'logic-code'). Guess a secret 4-digit code
+  using exact/misplaced feedback. Logic: ../js/logic-game.js, data: ../js/storage.js
+-->
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MindArcade - פיצוח קוד לוגי</title>
-  <link rel="stylesheet" href="../css/main.css" />
+  <title>MindArcade | פיצוח קוד לוגי</title>
   <link rel="stylesheet" href="../css/games.css" />
 </head>
 <body>
-  <main class="logic-wrapper">
-    <header class="logic-controls">
-      <h1>פיצוח קוד לוגי</h1>
-      <a href="lobby.html" class="game-btn">חזרה ללובי</a>
-    </header>
+  <!-- Top bar: navigation + logged-in user (same as Speed Tap) -->
+  <header class="topbar">
+    <a href="./lobby.html" class="brand">Mind<span>Arcade</span></a>
+    <nav class="topbar-nav">
+      <span class="user-chip">👤 <span id="playerName">...</span> · ⭐ <span id="playerTotal">0</span></span>
+      <a href="./lobby.html" class="btn btn-ghost btn-sm">⬅ חזרה ללובי</a>
+      <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">התנתקות</button>
+    </nav>
+  </header>
 
-    <div class="logic-controls">
-      <label for="difficultySelect">רמת קושי:</label>
-      <select id="difficultySelect">
-        <option value="easy">קל (10 ניסיונות)</option>
-        <option value="medium" selected>בינוני (8 ניסיונות)</option>
-        <option value="hard">קשה (6 ניסיונות)</option>
-      </select>
+  <main class="game-layout">
+    <!-- Side panel: title, rules, difficulty, controls, recent rounds -->
+    <aside class="side-panel">
+      <h1 class="game-title">🧩 פיצוח קוד לוגי</h1>
+      <p class="game-desc">
+        המחשב בחר קוד סודי של 4 ספרות (ספרות יכולות לחזור). נחשו אותו!
+        <span class="legend"><i class="dot dot-exact"></i> בול – ספרה נכונה במקום הנכון</span>
+        <span class="legend"><i class="dot dot-misplaced"></i> פגיעה – ספרה קיימת במקום אחר</span>
+        <span class="legend"><i class="dot dot-none"></i> הספרה לא בקוד</span>
+      </p>
 
-      <span>ניסיונות שנותרו: <strong id="attemptsLeft">8</strong></span>
-      <button id="restartBtn" type="button" class="game-btn">משחק חדש</button>
-    </div>
+      <fieldset id="difficultyGroup" class="difficulty">
+        <legend>רמת קושי</legend>
+        <label class="diff-option">
+          <input type="radio" name="difficulty" value="easy">
+          <span class="diff-card diff-easy">קל<small>10 ניסיונות</small></span>
+        </label>
+        <label class="diff-option">
+          <input type="radio" name="difficulty" value="medium" checked>
+          <span class="diff-card diff-medium">בינוני<small>8 ניסיונות</small></span>
+        </label>
+        <label class="diff-option">
+          <input type="radio" name="difficulty" value="hard">
+          <span class="diff-card diff-hard">קשה<small>6 ניסיונות</small></span>
+        </label>
+      </fieldset>
 
-    <!-- 4-digit guess form -->
-    <form id="guessForm" class="guess-form">
-      <input
-        id="guessInput"
-        class="guess-input"
-        type="text"
-        inputmode="numeric"
-        maxlength="4"
-        placeholder="1234"
-        autocomplete="off"
-        required
-      />
-      <button type="submit" class="game-btn">נחש</button>
-    </form>
+      <div class="controls">
+        <button id="restartBtn" type="button" class="btn btn-primary">↻ משחק חדש</button>
+      </div>
 
-    <p id="statusMessage" class="status-msg" aria-live="polite"></p>
+      <section class="history">
+        <h2>הסבבים האחרונים שלי</h2>
+        <ul id="historyList" class="history-list"></ul>
+      </section>
+    </aside>
 
-    <!-- Guess history and feedback rows -->
-    <ul id="guessesList" class="guesses-list"></ul>
+    <!-- Main game area -->
+    <section class="game-main">
+      <div class="hud">
+        <div class="hud-item"><span class="hud-label">ניסיונות שנותרו</span><span id="attemptsLeft" class="hud-value">8</span></div>
+        <div class="hud-item"><span class="hud-label">ניחושים</span><span id="attemptsUsed" class="hud-value">0</span></div>
+        <div class="hud-item"><span class="hud-label">זמן</span><span id="elapsedTime" class="hud-value">0</span></div>
+        <div class="hud-item"><span class="hud-label">ניקוד אפשרי</span><span id="potentialScore" class="hud-value">0</span></div>
+      </div>
+
+      <div id="board" class="board" data-state="playing">
+        <!-- 4-digit guess form -->
+        <form id="guessForm" class="guess-form" novalidate>
+          <input
+            id="guessInput"
+            class="guess-input"
+            type="text"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="1234"
+            autocomplete="off"
+            aria-label="ניחוש בן 4 ספרות"
+            required
+          />
+          <button id="guessBtn" type="submit" class="btn btn-primary">נחש</button>
+        </form>
+
+        <p id="statusMessage" class="status-msg" aria-live="polite"></p>
+
+        <!-- Guess history and feedback rows (newest on top) -->
+        <ul id="guessesList" class="guesses-list"></ul>
+      </div>
+    </section>
   </main>
 
+  <!-- Shared storage layer first, then the page script -->
   <script src="../js/storage.js"></script>
   <script src="../js/logic-game.js"></script>
 </body>
