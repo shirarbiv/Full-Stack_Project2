@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindArcade - פיצוח קוד לוגי</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/games.css" />
+</head>
+<body>
+  <main class="logic-wrapper">
+    <header class="logic-controls">
+      <h1>פיצוח קוד לוגי</h1>
+      <a href="lobby.html" class="game-btn">חזרה ללובי</a>
+    </header>
+
+    <div class="logic-controls">
+      <label for="difficultySelect">רמת קושי:</label>
+      <select id="difficultySelect">
+        <option value="easy">קל (10 ניסיונות)</option>
+        <option value="medium" selected>בינוני (8 ניסיונות)</option>
+        <option value="hard">קשה (6 ניסיונות)</option>
+      </select>
+
+      <span>ניסיונות שנותרו: <strong id="attemptsLeft">8</strong></span>
+      <button id="restartBtn" type="button" class="game-btn">משחק חדש</button>
+    </div>
+
+    <!-- 4-digit guess form -->
+    <form id="guessForm" class="guess-form">
+      <input
+        id="guessInput"
+        class="guess-input"
+        type="text"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="1234"
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="game-btn">נחש</button>
+    </form>
+
+    <p id="statusMessage" class="status-msg" aria-live="polite"></p>
+
+    <!-- Guess history and feedback rows -->
+    <ul id="guessesList" class="guesses-list"></ul>
+  </main>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/logic-game.js"></script>
+</body>
+</html>
