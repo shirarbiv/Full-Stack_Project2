@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindArcade - לובי ומשחקים</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/games.css" />
+</head>
+<body>
+  <div class="lobby-container">
+    <header class="lobby-header">
+      <h1>MindArcade - לוח פעילויות</h1>
+      <button id="logoutBtn" type="button" class="game-btn">התנתקות</button>
+    </header>
+
+    <!-- Current user stats and game history -->
+    <section id="currentUserPanel" class="panel" aria-label="נתוני משתמש נוכחי"></section>
+
+    <!-- Available and locked mini-games -->
+    <section class="panel" aria-label="משחקים והפעלות">
+      <h2>משחקים והפעלות</h2>
+      <div id="gamesGrid" class="games-grid"></div>
+    </section>
+
+    <!-- Leaderboard of other users -->
+    <section class="panel" aria-label="הישגי שאר המשתמשים">
+      <h2>דירוג משתמשים נוספים</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>שם</th>
+            <th>סך ניקוד</th>
+            <th>מספר משחקים</th>
+          </tr>
+        </thead>
+        <tbody id="otherUsersBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/lobby.js"></script>
+</body>
+</html>
