@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!--
+  MindArcade - auth.html
+  Login / registration page. Shows an "active session" panel when a valid
+  session cookie already exists. Logic: ../js/auth.js, data layer: ../js/storage.js
+-->
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindArcade | כניסה והרשמה</title>
+  <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+  <!-- Decorative animated background shapes -->
+  <div class="bg-shapes" aria-hidden="true">
+    <span class="shape shape-1"></span>
+    <span class="shape shape-2"></span>
+    <span class="shape shape-3"></span>
+  </div>
+
+  <main class="auth-wrapper">
+    <header class="brand">
+      <h1 class="brand-title">Mind<span>Arcade</span></h1>
+      <p class="brand-subtitle">משחקי חשיבה ומהירות – ישירות בדפדפן</p>
+    </header>
+
+    <!-- Shown only when a session cookie is already active -->
+    <section id="activeSession" class="card active-session hidden" aria-live="polite">
+      <h2 class="card-title">את/ה כבר מחובר/ת 👋</h2>
+      <p>מחובר/ת כרגע בתור <strong id="activeUsername"></strong></p>
+      <div class="btn-row">
+        <a id="goLobbyBtn" class="btn btn-primary" href="./lobby.html">מעבר ללובי</a>
+        <button id="switchAccountBtn" type="button" class="btn btn-ghost">התנתקות / כניסה בחשבון אחר</button>
+      </div>
+    </section>
+
+    <!-- Login + registration forms -->
+    <section id="authCard" class="card auth-card">
+      <div class="tabs" role="tablist">
+        <button id="loginTab" class="tab active" type="button" role="tab" aria-selected="true" data-target="loginForm">כניסה</button>
+        <button id="registerTab" class="tab" type="button" role="tab" aria-selected="false" data-target="registerForm">הרשמה</button>
+        <span class="tab-indicator" aria-hidden="true"></span>
+      </div>
+
+      <div id="authMessage" class="message hidden" role="alert"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="auth-form active" novalidate>
+        <div class="form-group">
+          <label for="loginUsername">שם משתמש</label>
+          <input id="loginUsername" name="username" type="text" autocomplete="username" required>
+          <small class="field-error" data-for="loginUsername"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">סיסמה</label>
+          <div class="password-wrap">
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" class="toggle-password" data-input="loginPassword" aria-label="הצג/הסתר סיסמה">👁</button>
+          </div>
+          <small class="field-error" data-for="loginPassword"></small>
+        </div>
+
+        <button id="loginSubmit" type="submit" class="btn btn-primary btn-block">כניסה</button>
+        <p class="switch-text">אין לך חשבון? <a href="#" class="switch-link" data-target="registerForm">להרשמה</a></p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="auth-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regFullName">שם מלא</label>
+            <input id="regFullName" name="fullName" type="text" autocomplete="name" required>
+            <small class="field-error" data-for="regFullName"></small>
+          </div>
+          <div class="form-group">
+            <label for="regUsername">שם משתמש</label>
+            <input id="regUsername" name="username" type="text" autocomplete="username" required>
+            <small class="field-error" data-for="regUsername"></small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regEmail">אימייל</label>
+          <input id="regEmail" name="email" type="email" autocomplete="email" dir="ltr" required>
+          <small class="field-error" data-for="regEmail"></small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regPassword">סיסמה</label>
+            <div class="password-wrap">
+              <input id="regPassword" name="password" type="password" autocomplete="new-password" required>
+              <button type="button" class="toggle-password" data-input="regPassword" aria-label="הצג/הסתר סיסמה">👁</button>
+            </div>
+            <div class="strength" aria-hidden="true"><span id="strengthBar"></span></div>
+            <small class="field-error" data-for="regPassword"></small>
+          </div>
+          <div class="form-group">
+            <label for="regConfirm">אימות סיסמה</label>
+            <input id="regConfirm" name="confirm" type="password" autocomplete="new-password" required>
+            <small class="field-error" data-for="regConfirm"></small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regAge">גיל</label>
+            <input id="regAge" name="age" type="number" min="6" max="120" required>
+            <small class="field-error" data-for="regAge"></small>
+          </div>
+          <div class="form-group">
+            <label for="regInterest">תחום עניין</label>
+            <select id="regInterest" name="interest" required>
+              <option value="">בחר/י...</option>
+              <option value="speed">משחקי מהירות</option>
+              <option value="logic">חידות היגיון</option>
+              <option value="memory">זיכרון</option>
+              <option value="all">הכול!</option>
+            </select>
+            <small class="field-error" data-for="regInterest"></small>
+          </div>
+        </div>
+
+        <button id="registerSubmit" type="submit" class="btn btn-primary btn-block">יצירת חשבון</button>
+        <p class="switch-text">כבר רשום/ה? <a href="#" class="switch-link" data-target="loginForm">לכניסה</a></p>
+      </form>
+    </section>
+  </main>
+
+  <!-- Shared storage layer first, then the page script -->
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+</body>
+</html>

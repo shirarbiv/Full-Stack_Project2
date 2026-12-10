@@ -1,0 +1,379 @@
+/*
+ * MindArcade - game-speed.css
+ * Styles for pages/game-speed.html: layout (flex), HUD, the relative-positioned
+ * arena, moving targets (transition) and their keyframe animations, game states
+ * (data-state on #arena) and difficulty themes (.diff-easy/.diff-medium/.diff-hard).
+ */
+
+/* ---------- Theme variables ---------- */
+:root {
+  --bg: #0f1023;
+  --bg-2: #1b1d3a;
+  --panel: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #f1f2ff;
+  --muted: #a9abd1;
+  --primary: #7c5cff;
+  --primary-2: #00d4ff;
+  --danger: #ff4d6d;
+  --success: #2ee59d;
+  --gold: #ffd166;
+  --easy: #2ee59d;
+  --medium: #ffb547;
+  --hard: #ff4d6d;
+  --radius: 14px;
+  /* Set from JS per difficulty: how long one target movement takes */
+  --move-ms: 900ms;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at 80% 0%, var(--bg-2), var(--bg) 65%);
+}
+
+.hidden { display: none !important; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+}
+.brand { font-size: 1.5rem; font-weight: 700; color: var(--text); text-decoration: none; }
+.brand span {
+  background: linear-gradient(90deg, var(--primary), var(--primary-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.topbar-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.user-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.25s ease, opacity 0.25s ease, background 0.25s ease;
+}
+.btn-sm { padding: 6px 12px; font-size: 0.9rem; }
+.btn-primary { background: linear-gradient(90deg, var(--primary), var(--primary-2)); color: #fff; }
+.btn-ghost { background: transparent; border-color: var(--border); }
+.btn-danger { background: rgba(255, 77, 109, 0.15); border-color: var(--danger); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124, 92, 255, 0.3); }
+.btn:active { transform: translateY(0); }
+.btn:focus-visible { outline: 2px solid var(--primary-2); outline-offset: 2px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ---------- Layout ---------- */
+.game-layout {
+  display: flex;
+  gap: 20px;
+  padding: 20px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.side-panel {
+  flex: 0 0 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  align-self: flex-start;
+}
+.game-main { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.game-title { font-size: 1.6rem; }
+.game-desc { color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+.legend { display: flex; align-items: center; gap: 6px; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.dot-normal { background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+.dot-gold { background: var(--gold); }
+.dot-bomb { background: #222; border: 2px solid var(--danger); }
+
+/* ---------- Difficulty selector ---------- */
+.difficulty { border: none; display: flex; flex-direction: column; gap: 8px; }
+.difficulty legend { font-weight: 600; margin-bottom: 6px; }
+.difficulty:disabled { opacity: 0.5; }
+.diff-option input { position: absolute; opacity: 0; pointer-events: none; }
+.diff-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  font-weight: 600;
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+}
+.diff-card small { color: var(--muted); font-weight: 400; }
+.diff-option:hover .diff-card { transform: translateX(-4px); }
+.diff-option input:focus-visible + .diff-card { outline: 2px solid var(--primary-2); }
+.diff-option input:checked + .diff-easy   { border-color: var(--easy);   background: rgba(46, 229, 157, 0.12); }
+.diff-option input:checked + .diff-medium { border-color: var(--medium); background: rgba(255, 181, 71, 0.12); }
+.diff-option input:checked + .diff-hard   { border-color: var(--hard);   background: rgba(255, 77, 109, 0.12); }
+.difficulty:disabled .diff-card { cursor: not-allowed; transform: none; }
+
+.controls { display: flex; gap: 10px; }
+.controls .btn { flex: 1; }
+
+/* ---------- History ---------- */
+.history h2 { font-size: 1rem; margin-bottom: 8px; }
+.history-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; }
+.history-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.history-list li.empty { color: var(--muted); justify-content: center; }
+.history-list .h-easy   { color: var(--easy); }
+.history-list .h-medium { color: var(--medium); }
+.history-list .h-hard   { color: var(--hard); }
+
+/* ---------- HUD ---------- */
+.hud {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.hud-item { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.hud-label { font-size: 0.8rem; color: var(--muted); }
+.hud-value { font-size: 1.6rem; font-weight: 700; transition: transform 0.15s ease, color 0.15s ease; }
+.hud-value.bump { transform: scale(1.3); color: var(--success); }
+.hud-value.drop { transform: scale(0.85); color: var(--danger); }
+.hud-value.urgent { color: var(--danger); animation: blink 0.5s steps(2) infinite; }
+
+.time-bar {
+  position: absolute;
+  bottom: 6px;
+  left: 16px;
+  right: 16px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+#timeBar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--danger), var(--medium), var(--success));
+  transition: width 1s linear;
+}
+
+@keyframes blink { 50% { opacity: 0.35; } }
+
+/* ---------- Arena ---------- */
+.arena {
+  position: relative;          /* targets are positioned relative to this */
+  height: 460px;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+    rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  cursor: crosshair;
+  user-select: none;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+/* Game states */
+.arena[data-state="playing"] { border-color: var(--primary-2); box-shadow: 0 0 30px rgba(0, 212, 255, 0.2) inset; }
+.arena[data-state="ended"]   { border-color: var(--primary); }
+.arena[data-state="playing"].diff-hard { border-color: var(--hard); box-shadow: 0 0 30px rgba(255, 77, 109, 0.2) inset; }
+.arena.flash-miss { animation: arenaShake 0.3s ease; }
+
+@keyframes arenaShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.arena-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  font-size: 1.3rem;
+  background: rgba(15, 16, 35, 0.7);
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+.arena[data-state="playing"] .arena-overlay { opacity: 0; visibility: hidden; }
+
+.countdown {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+.countdown.tick { animation: countPop 0.9s ease both; }
+@keyframes countPop {
+  0%   { opacity: 0; transform: scale(2.2); }
+  40%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.6); }
+}
+
+/* ---------- Targets ---------- */
+.target {
+  position: absolute;          /* left/top set by JS (px) */
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  background: radial-gradient(circle at 30% 30%, #fff 0 8%, var(--primary-2) 30%, var(--primary) 100%);
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.6);
+  /* Smooth movement between random positions: duration depends on difficulty */
+  transition: left var(--move-ms) ease-in-out, top var(--move-ms) ease-in-out, transform 0.15s ease;
+  animation: popIn 0.25s ease-out backwards;
+}
+.target:hover { transform: scale(1.08); }
+.target.gold {
+  background: radial-gradient(circle at 30% 30%, #fff 0 8%, var(--gold) 40%, #e09b00 100%);
+  box-shadow: 0 0 22px rgba(255, 209, 102, 0.8);
+  animation: popIn 0.25s ease-out backwards, spin 1.2s linear infinite;
+}
+.target.bomb {
+  background: radial-gradient(circle at 30% 30%, #555 0 10%, #1a1a1a 70%);
+  border: 3px solid var(--danger);
+  box-shadow: 0 0 18px rgba(255, 77, 109, 0.7);
+  animation: popIn 0.25s ease-out backwards, bombPulse 0.6s ease-in-out infinite alternate;
+}
+
+/* Lifetime ring that empties until the target disappears */
+.target::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.7);
+  animation: lifeRing var(--life-ms, 2000ms) linear forwards;
+}
+.target.bomb::after { border-color: rgba(255, 77, 109, 0.7); }
+
+.target.hit {
+  pointer-events: none;
+  animation: hitBurst 0.3s ease-out forwards;
+}
+.target.expired {
+  pointer-events: none;
+  animation: fadeOut 0.25s ease-in forwards;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes bombPulse { to { filter: brightness(1.6); } }
+@keyframes lifeRing {
+  from { opacity: 1; transform: scale(1.25); }
+  to   { opacity: 0.2; transform: scale(0.85); }
+}
+@keyframes hitBurst {
+  to { opacity: 0; transform: scale(1.8); filter: brightness(2); }
+}
+@keyframes fadeOut {
+  to { opacity: 0; transform: scale(0.3); }
+}
+
+/* Floating "+10" / "-15" text */
+.float-text {
+  position: absolute;
+  z-index: 4;
+  font-weight: 800;
+  font-size: 1.2rem;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: floatUp 0.8s ease-out forwards;
+}
+.float-text.plus { color: var(--success); }
+.float-text.gold { color: var(--gold); font-size: 1.5rem; }
+.float-text.minus { color: var(--danger); }
+@keyframes floatUp {
+  from { opacity: 1; margin-top: 0; }
+  to   { opacity: 0; margin-top: -50px; }
+}
+
+/* ---------- Summary ---------- */
+.summary {
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  animation: slideUp 0.4s ease both;
+}
+.summary h2 { margin-bottom: 14px; }
+.summary-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.summary-grid > div {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.summary-grid span { font-size: 0.8rem; color: var(--muted); }
+.summary-grid strong { font-size: 1.4rem; }
+.sum-best { margin-top: 12px; color: var(--gold); font-weight: 600; }
+.sum-saved { margin-top: 4px; color: var(--success); font-size: 0.9rem; }
+.sum-saved.error { color: var(--danger); }
+.summary-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .game-layout { flex-direction: column; padding: 14px; }
+  .side-panel { flex: none; align-self: stretch; }
+  .arena { height: 380px; }
+}

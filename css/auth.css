@@ -1,0 +1,263 @@
+/*
+ * MindArcade - auth.css
+ * Styles for pages/auth.html: layout (flex), cards, tabs, form states,
+ * pseudo-classes (:hover/:focus/:disabled), transitions and keyframe animations.
+ */
+
+/* ---------- Theme variables ---------- */
+:root {
+  --bg: #0f1023;
+  --bg-2: #1b1d3a;
+  --card: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --text: #f1f2ff;
+  --muted: #a9abd1;
+  --primary: #7c5cff;
+  --primary-2: #00d4ff;
+  --danger: #ff4d6d;
+  --success: #2ee59d;
+  --warning: #ffb547;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at 20% 20%, var(--bg-2), var(--bg) 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow-x: hidden;
+}
+
+.hidden { display: none !important; }
+
+/* ---------- Animated background ---------- */
+.bg-shapes { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.shape {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.45;
+  animation: float 12s ease-in-out infinite alternate;
+}
+.shape-1 { width: 260px; height: 260px; background: var(--primary); top: 8%; left: 6%; }
+.shape-2 { width: 200px; height: 200px; background: var(--primary-2); bottom: 10%; right: 8%; animation-delay: -4s; }
+.shape-3 { width: 140px; height: 140px; background: var(--danger); top: 55%; left: 45%; animation-delay: -8s; }
+
+@keyframes float {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(40px, -30px) scale(1.15); }
+}
+
+/* ---------- Layout ---------- */
+.auth-wrapper {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.brand { text-align: center; animation: slideDown 0.6s ease both; }
+.brand-title { font-size: 2.6rem; letter-spacing: 1px; }
+.brand-title span {
+  background: linear-gradient(90deg, var(--primary), var(--primary-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand-subtitle { color: var(--muted); margin-top: 4px; }
+
+.card {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 24px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  animation: fadeUp 0.5s ease both;
+}
+.card-title { font-size: 1.3rem; margin-bottom: 8px; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Active session panel ---------- */
+.active-session { border-color: var(--success); }
+.active-session p { color: var(--muted); }
+.active-session strong { color: var(--success); }
+
+/* ---------- Tabs ---------- */
+.tabs {
+  position: relative;
+  display: flex;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 18px;
+}
+.tab {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 10px;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: #fff; }
+.tab:focus-visible { outline: 2px solid var(--primary-2); border-radius: 8px; }
+
+/* Sliding pill behind the active tab (RTL: first tab is on the right) */
+.tab-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: 4px;
+  width: calc(50% - 4px);
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-2));
+  transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.tabs.register-active .tab-indicator { transform: translateX(-100%); }
+
+/* ---------- Forms ---------- */
+.auth-form { display: none; flex-direction: column; gap: 14px; }
+.auth-form.active { display: flex; animation: fadeUp 0.35s ease both; }
+
+.form-row { display: flex; gap: 12px; }
+.form-row > .form-group { flex: 1; min-width: 0; }
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 0.9rem; color: var(--muted); }
+
+input,
+select {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  font-size: 1rem;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+select option { background: var(--bg-2); }
+input:hover, select:hover { border-color: rgba(255, 255, 255, 0.3); }
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary-2);
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.2);
+  background: rgba(0, 0, 0, 0.45);
+}
+input.invalid, select.invalid {
+  border-color: var(--danger);
+  animation: shake 0.35s ease;
+}
+input.valid, select.valid { border-color: var(--success); }
+input:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.field-error { min-height: 1em; font-size: 0.8rem; color: var(--danger); }
+
+/* Password field with show/hide toggle */
+.password-wrap { position: relative; }
+.password-wrap input { padding-left: 42px; }
+.toggle-password {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+.toggle-password:hover, .toggle-password:focus { opacity: 1; }
+
+/* Password strength meter */
+.strength { height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; overflow: hidden; }
+#strengthBar { display: block; height: 100%; width: 0; background: var(--danger); transition: width 0.3s ease, background 0.3s ease; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 18px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+.btn-primary {
+  color: #fff;
+  background: linear-gradient(90deg, var(--primary), var(--primary-2));
+}
+.btn-ghost { color: var(--text); background: transparent; border-color: var(--card-border); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124, 92, 255, 0.35); }
+.btn:active { transform: translateY(0); }
+.btn:focus-visible { outline: 2px solid var(--primary-2); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-block { width: 100%; margin-top: 4px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+.switch-text { text-align: center; color: var(--muted); font-size: 0.9rem; }
+.switch-link { color: var(--primary-2); text-decoration: none; }
+.switch-link:hover { text-decoration: underline; }
+
+/* ---------- Messages ---------- */
+.message {
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+  animation: fadeUp 0.3s ease both;
+}
+.message.error   { background: rgba(255, 77, 109, 0.12); border-color: var(--danger); color: #ffd0d9; }
+.message.success { background: rgba(46, 229, 157, 0.12); border-color: var(--success); color: #c8ffe8; }
+.message.warning { background: rgba(255, 181, 71, 0.12); border-color: var(--warning); color: #ffe6bf; }
+.message.locked  {
+  background: rgba(255, 77, 109, 0.2);
+  border-color: var(--danger);
+  color: #fff;
+  animation: pulseLock 1.6s ease-in-out infinite;
+}
+@keyframes pulseLock {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.5); }
+  50%      { box-shadow: 0 0 0 8px rgba(255, 77, 109, 0); }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 520px) {
+  .form-row { flex-direction: column; }
+  .brand-title { font-size: 2rem; }
+}

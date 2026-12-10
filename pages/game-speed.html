@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!--
+  MindArcade - game-speed.html
+  Game 1: "Speed Tap" (gameId 'speed-tap'). Moving targets appear in the arena;
+  tap them before they vanish. Logic: ../js/speed-game.js, data: ../js/storage.js
+-->
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindArcade | Speed Tap</title>
+  <link rel="stylesheet" href="../css/game-speed.css">
+</head>
+<body>
+  <!-- Top bar: navigation + logged-in user -->
+  <header class="topbar">
+    <a href="./lobby.html" class="brand">Mind<span>Arcade</span></a>
+    <nav class="topbar-nav">
+      <span class="user-chip">👤 <span id="playerName">...</span> · ⭐ <span id="playerTotal">0</span></span>
+      <a href="./lobby.html" id="backToLobby" class="btn btn-ghost btn-sm">⬅ חזרה ללובי</a>
+      <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">התנתקות</button>
+    </nav>
+  </header>
+
+  <main class="game-layout">
+    <!-- Left/right panel: title, difficulty, controls -->
+    <aside class="side-panel">
+      <h1 class="game-title">⚡ Speed Tap</h1>
+      <p class="game-desc">
+        לחצו על העיגולים הנעים לפני שהם נעלמים!
+        <span class="legend"><i class="dot dot-normal"></i> רגיל</span>
+        <span class="legend"><i class="dot dot-gold"></i> בונוס ×3</span>
+        <span class="legend"><i class="dot dot-bomb"></i> פצצה – מורידה נקודות</span>
+      </p>
+
+      <fieldset id="difficultyGroup" class="difficulty">
+        <legend>רמת קושי</legend>
+        <label class="diff-option">
+          <input type="radio" name="difficulty" value="easy" checked>
+          <span class="diff-card diff-easy">קל<small>30 שנ׳ · איטי</small></span>
+        </label>
+        <label class="diff-option">
+          <input type="radio" name="difficulty" value="medium">
+          <span class="diff-card diff-medium">בינוני<small>25 שנ׳ · פצצות</small></span>
+        </label>
+        <label class="diff-option">
+          <input type="radio" name="difficulty" value="hard">
+          <span class="diff-card diff-hard">קשה<small>20 שנ׳ · מהיר</small></span>
+        </label>
+      </fieldset>
+
+      <div class="controls">
+        <button id="startBtn" type="button" class="btn btn-primary">▶ התחלה</button>
+        <button id="stopBtn" type="button" class="btn btn-ghost" disabled>■ עצירה</button>
+      </div>
+
+      <section class="history">
+        <h2>הסבבים האחרונים שלי</h2>
+        <ul id="historyList" class="history-list"></ul>
+      </section>
+    </aside>
+
+    <!-- Main game area -->
+    <section class="game-main">
+      <div class="hud">
+        <div class="hud-item"><span class="hud-label">ניקוד</span><span id="scoreValue" class="hud-value">0</span></div>
+        <div class="hud-item"><span class="hud-label">זמן</span><span id="timeValue" class="hud-value">0</span></div>
+        <div class="hud-item"><span class="hud-label">פגיעות</span><span id="hitsValue" class="hud-value">0</span></div>
+        <div class="hud-item"><span class="hud-label">רצף</span><span id="comboValue" class="hud-value">x1</span></div>
+        <div class="time-bar"><span id="timeBar"></span></div>
+      </div>
+
+      <!-- position: relative arena; targets are absolutely positioned inside -->
+      <div id="arena" class="arena" data-state="idle">
+        <div id="arenaOverlay" class="arena-overlay">
+          <p id="overlayText">בחרו רמת קושי ולחצו "התחלה"</p>
+        </div>
+        <div id="countdown" class="countdown hidden"></div>
+      </div>
+
+      <!-- Round summary (filled by speed-game.js) -->
+      <section id="summary" class="summary hidden" aria-live="polite">
+        <h2 id="summaryTitle">סיום סבב!</h2>
+        <div class="summary-grid">
+          <div><span>ניקוד</span><strong id="sumScore">0</strong></div>
+          <div><span>רמה</span><strong id="sumDifficulty">-</strong></div>
+          <div><span>פגיעות</span><strong id="sumHits">0</strong></div>
+          <div><span>החטאות</span><strong id="sumMisses">0</strong></div>
+          <div><span>דיוק</span><strong id="sumAccuracy">0%</strong></div>
+          <div><span>משך</span><strong id="sumDuration">0</strong></div>
+        </div>
+        <p id="sumBest" class="sum-best"></p>
+        <p id="sumSaved" class="sum-saved"></p>
+        <div class="summary-actions">
+          <button id="playAgainBtn" type="button" class="btn btn-primary">↻ משחק שוב</button>
+          <a href="./lobby.html" class="btn btn-ghost">ללובי</a>
+          <a href="./game-logic.html" class="btn btn-ghost">למשחק ההיגיון 🧩</a>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Shared storage layer first, then the page script -->
+  <script src="../js/storage.js"></script>
+  <script src="../js/speed-game.js"></script>
+</body>
+</html>
